@@ -1,0 +1,584 @@
+{
+ "id": "forest-01-red-apple",
+ "island": "forest",
+ "order": 1,
+ "title": {
+  "en": "The Red Apple",
+  "ru": "Кра́сное я́блоко"
+ },
+ "items": {
+  "apple": {
+   "en": "apple",
+   "ru": "я́блоко",
+   "forms": {
+    "en": [
+     "apple",
+     "apples"
+    ],
+    "ru": [
+     "яблоко",
+     "яблоком",
+     "яблока"
+    ]
+   },
+   "card": {
+    "img": "assets/apple.svg"
+   }
+  },
+  "bear": {
+   "en": "bear",
+   "ru": "медве́дь",
+   "forms": {
+    "en": [
+     "bear"
+    ],
+    "ru": [
+     "медведь",
+     "медведя",
+     "медведю"
+    ]
+   },
+   "card": {
+    "img": "assets/bublik-front.webp"
+   }
+  },
+  "girl": {
+   "en": "girl",
+   "ru": "де́вочка",
+   "forms": {
+    "en": [
+     "girl"
+    ],
+    "ru": [
+     "девочка",
+     "девочку",
+     "девочки"
+    ]
+   },
+   "card": {
+    "img": "assets/lina-front.webp"
+   }
+  },
+  "red": {
+   "en": "red",
+   "ru": "кра́сный",
+   "forms": {
+    "en": [
+     "red"
+    ],
+    "ru": [
+     "красный",
+     "красное",
+     "красная"
+    ]
+   },
+   "card": {
+    "color": "#EF4444"
+   }
+  },
+  "forest": {
+   "en": "forest",
+   "ru": "лес",
+   "forms": {
+    "en": [
+     "forest"
+    ],
+    "ru": [
+     "лес",
+     "лесу",
+     "леса"
+    ]
+   },
+   "card": {
+    "img": "assets/forest-card.webp",
+    "cover": true
+   }
+  },
+  "bench": {
+   "en": "bench",
+   "ru": "скаме́йка",
+   "forms": {
+    "en": [
+     "bench"
+    ],
+    "ru": [
+     "скамейка",
+     "скамейке",
+     "скамейку"
+    ]
+   },
+   "card": {
+    "img": "assets/bench-card.webp",
+    "cover": true
+   }
+  }
+ },
+ "words": [
+  "apple",
+  "bear",
+  "girl",
+  "red",
+  "forest",
+  "bench"
+ ],
+ "keyPhrase": {
+  "en": [
+   "a",
+   "red",
+   "apple"
+  ],
+  "ru": [
+   "кра́сное",
+   "я́блоко"
+  ]
+ },
+ "voices": {
+  "narrator": "female",
+  "lina": {
+   "voice": "female",
+   "pitch": 1.15
+  },
+  "bublik": {
+   "voice": "male",
+   "pitch": 1.35
+  }
+ },
+ "scene": {
+  "place": "forest-clearing",
+  "actors": {
+   "lina": {
+    "character": "lina",
+    "pose": "idle",
+    "flip": true,
+    "at": "off-left",
+    "size": 1
+   },
+   "bublik": {
+    "character": "bublik",
+    "pose": "idle",
+    "at": "off-right",
+    "size": 0.955
+   },
+   "apple": {
+    "src": "assets/apple.svg",
+    "x": 40,
+    "y": 79,
+    "h": 9,
+    "hidden": true,
+    "item": "apple"
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "forest",
+   "speaker": "narrator",
+   "do": [
+    {
+     "camera": "push",
+     "to": [
+      50,
+      55
+     ],
+     "scale": 1.12,
+     "ms": 2500
+    }
+   ],
+   "line": {
+    "en": "This is the forest.",
+    "ru": "Э́то лес."
+   }
+  },
+  {
+   "id": "lina-hello",
+   "speaker": "lina",
+   "do": [
+    {
+     "camera": "reset"
+    },
+    {
+     "enter": "lina",
+     "to": "path-left",
+     "ms": 1800
+    },
+    {
+     "pose": "lina",
+     "to": "wave",
+     "delay": 1850
+    }
+   ],
+   "line": {
+    "en": "Hello! I am Lina. I am a girl.",
+    "ru": "Приве́т! Я Ли́на. Я де́вочка."
+   }
+  },
+  {
+   "id": "bublik-intro",
+   "speaker": "narrator",
+   "do": [
+    {
+     "pose": "lina",
+     "to": "idle"
+    },
+    {
+     "enter": "bublik",
+     "to": "path-mid",
+     "ms": 3000
+    }
+   ],
+   "line": {
+    "en": "And this is Bublik. Bublik is a bear.",
+    "ru": "А э́то Бу́блик. Бу́блик — медве́дь."
+   }
+  },
+  {
+   "id": "bublik-hello",
+   "speaker": "bublik",
+   "do": [
+    {
+     "pose": "bublik",
+     "to": "wave"
+    },
+    {
+     "anim": "bublik",
+     "play": "hop"
+    }
+   ],
+   "line": {
+    "en": "Hello, Lina!",
+    "ru": "Приве́т, Ли́на!"
+   }
+  },
+  {
+   "id": "q-bear",
+   "do": [
+    {
+     "pose": "bublik",
+     "to": "idle"
+    }
+   ],
+   "ask": {
+    "type": "tap",
+    "target": "bublik",
+    "item": "bear",
+    "prompt": {
+     "en": "Where is the bear? Tap the bear!",
+     "ru": "Где медве́дь? Нажми́ на медве́дя!"
+    },
+    "during": [
+     {
+      "pose": "lina",
+      "to": "thinking"
+     }
+    ],
+    "react": [
+     {
+      "pose": "bublik",
+      "to": "happy"
+     },
+     {
+      "anim": "bublik",
+      "play": "hop"
+     }
+    ]
+   }
+  },
+  {
+   "id": "apple",
+   "speaker": "lina",
+   "do": [
+    {
+     "pose": "lina",
+     "to": "hold-out"
+    },
+    {
+     "hold": "apple",
+     "by": "lina",
+     "size": 0.15
+    },
+    {
+     "show": "apple",
+     "fx": "pop"
+    },
+    {
+     "camera": "push",
+     "target": "apple",
+     "scale": 1.6,
+     "ms": 900,
+     "delay": 150
+    },
+    {
+     "pose": "bublik",
+     "to": "surprised",
+     "delay": 300
+    }
+   ],
+   "line": {
+    "en": "Look! A red apple!",
+    "ru": "Смотри́! Кра́сное я́блоко!"
+   }
+  },
+  {
+   "id": "q-apple",
+   "do": [
+    {
+     "camera": "reset"
+    },
+    {
+     "pose": "bublik",
+     "to": "thinking"
+    }
+   ],
+   "ask": {
+    "type": "tap",
+    "target": "apple",
+    "item": "apple",
+    "prompt": {
+     "en": "Where is the apple?",
+     "ru": "Где я́блоко?"
+    },
+    "react": [
+     {
+      "pose": "bublik",
+      "to": "happy"
+     },
+     {
+      "anim": "bublik",
+      "play": "hop"
+     }
+    ]
+   }
+  },
+  {
+   "id": "give",
+   "speaker": "lina",
+   "do": [
+    {
+     "pose": "bublik",
+     "to": "idle"
+    },
+    {
+     "pose": "bublik",
+     "to": "hold-out",
+     "delay": 900
+    },
+    {
+     "hold": "apple",
+     "by": "bublik",
+     "size": 0.15,
+     "ms": 1100,
+     "delay": 1000
+    },
+    {
+     "pose": "lina",
+     "to": "idle",
+     "delay": 2200
+    }
+   ],
+   "line": {
+    "en": "Bublik, this apple is for you.",
+    "ru": "Бу́блик, э́то я́блоко для тебя́."
+   }
+  },
+  {
+   "id": "thanks",
+   "speaker": "bublik",
+   "do": [
+    {
+     "anim": "bublik",
+     "play": "hop"
+    }
+   ],
+   "line": {
+    "en": "Thank you, Lina!",
+    "ru": "Спаси́бо, Ли́на!"
+   }
+  },
+  {
+   "id": "to-bench",
+   "speaker": "narrator",
+   "do": [
+    {
+     "pose": "lina",
+     "to": "point"
+    },
+    {
+     "move": "lina",
+     "to": "bench-front-left",
+     "ms": 2400,
+     "walk": true,
+     "delay": 900
+    },
+    {
+     "move": "bublik",
+     "to": "bench-front-right",
+     "ms": 2400,
+     "walk": "carry",
+     "delay": 900
+    }
+   ],
+   "line": {
+    "en": "Lina and Bublik go to the bench.",
+    "ru": "Ли́на и Бу́блик иду́т к скаме́йке."
+   }
+  },
+  {
+   "id": "q-bench",
+   "ask": {
+    "type": "tap",
+    "target": "bench",
+    "item": "bench",
+    "prompt": {
+     "en": "Where is the bench?",
+     "ru": "Где скаме́йка?"
+    },
+    "during": [
+     {
+      "pose": "lina",
+      "to": "thinking"
+     }
+    ],
+    "react": [
+     {
+      "pose": "lina",
+      "to": "happy"
+     },
+     {
+      "anim": "lina",
+      "play": "hop"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sit",
+   "do": [
+    {
+     "move": "lina",
+     "to": "bench-seat-left",
+     "ms": 1000,
+     "walk": true
+    },
+    {
+     "pose": "lina",
+     "to": "sit",
+     "delay": 1050
+    },
+    {
+     "hold": "apple",
+     "by": "bublik",
+     "delay": 250
+    },
+    {
+     "move": "bublik",
+     "to": "bench-seat-right",
+     "ms": 1000,
+     "walk": "carry",
+     "delay": 250
+    },
+    {
+     "pose": "bublik",
+     "to": "sit",
+     "delay": 1300
+    }
+   ]
+  },
+  {
+   "id": "yum",
+   "speaker": "bublik",
+   "do": [
+    {
+     "pose": "bublik",
+     "to": "sit-eat"
+    },
+    {
+     "hold": "apple",
+     "by": "bublik",
+     "size": 0.12,
+     "delay": 10
+    },
+    {
+     "pose": "lina",
+     "to": "sit-clap",
+     "delay": 300
+    },
+    {
+     "hide": "apple",
+     "fx": "bite",
+     "delay": 1000
+    },
+    {
+     "anim": "bublik",
+     "play": "wiggle",
+     "delay": 1000
+    },
+    {
+     "pose": "bublik",
+     "to": "sit",
+     "delay": 1900
+    },
+    {
+     "pose": "lina",
+     "to": "sit",
+     "delay": 1900
+    }
+   ],
+   "line": {
+    "en": "Mmm! Yummy!",
+    "ru": "Ням-ням! Вку́сно!"
+   }
+  },
+  {
+   "id": "bye",
+   "speaker": "lina",
+   "do": [
+    {
+     "pose": "lina",
+     "to": "idle"
+    },
+    {
+     "pose": "bublik",
+     "to": "idle"
+    },
+    {
+     "move": "lina",
+     "to": "bench-step-left",
+     "ms": 700,
+     "walk": true,
+     "delay": 600
+    },
+    {
+     "move": "bublik",
+     "to": "bench-step-right",
+     "ms": 700,
+     "walk": true,
+     "delay": 600
+    },
+    {
+     "pose": "lina",
+     "to": "wave",
+     "delay": 1350
+    },
+    {
+     "pose": "bublik",
+     "to": "wave",
+     "delay": 1350
+    },
+    {
+     "anim": "lina",
+     "play": "hop",
+     "delay": 1750
+    },
+    {
+     "anim": "bublik",
+     "play": "hop",
+     "delay": 1950
+    }
+   ],
+   "line": {
+    "en": "Bye-bye, forest!",
+    "ru": "Пока́, лес!"
+   }
+  }
+ ]
+}

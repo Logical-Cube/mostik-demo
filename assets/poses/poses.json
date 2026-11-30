@@ -1,0 +1,154 @@
+{
+  "bublik": {
+    "aspect": 0.752,
+    "poses": {
+      "idle": {
+        "src": "assets/poses/bublik-idle.webp"
+      },
+      "idle-talk": {
+        "src": "assets/poses/bublik-idle-talk.webp"
+      },
+      "walk-a": {
+        "src": "assets/poses/bublik-walk-a.webp"
+      },
+      "walk-b": {
+        "src": "assets/poses/bublik-walk-b.webp"
+      },
+      "hold-out": {
+        "src": "assets/poses/bublik-hold-out.webp",
+        "hand": [
+          0.2,
+          0.55
+        ]
+      },
+      "wave": {
+        "src": "assets/poses/bublik-wave.webp"
+      },
+      "point": {
+        "src": "assets/poses/bublik-point.webp"
+      },
+      "happy": {
+        "src": "assets/poses/bublik-happy.webp"
+      },
+      "surprised": {
+        "src": "assets/poses/bublik-surprised.webp"
+      },
+      "thinking": {
+        "src": "assets/poses/bublik-thinking.webp"
+      },
+      "look-up": {
+        "src": "assets/poses/bublik-look-up.webp"
+      },
+      "eat": {
+        "src": "assets/poses/bublik-eat.webp",
+        "hand": [
+          0.27,
+          0.44
+        ]
+      },
+      "sit": {
+        "src": "assets/poses/bublik-sit.webp",
+        "hand": [
+          0.5,
+          0.8
+        ]
+      },
+      "idle-blink": {
+        "src": "assets/poses/bublik-idle-blink.webp"
+      },
+      "wave-talk": {
+        "src": "assets/poses/bublik-wave-talk.webp"
+      },
+      "hold-out-talk": {
+        "src": "assets/poses/bublik-hold-out-talk.webp",
+        "hand": [
+          0.241,
+          0.585
+        ]
+      },
+      "point-talk": {
+        "src": "assets/poses/bublik-point-talk.webp"
+      },
+      "sit-talk": {
+        "src": "assets/poses/bublik-sit-talk.webp"
+      },
+      "sit-eat": {
+        "src": "assets/poses/bublik-sit-eat.webp",
+        "hand": [
+          0.37,
+          0.58
+        ]
+      }
+    }
+  },
+  "lina": {
+    "aspect": 0.524,
+    "poses": {
+      "idle": {
+        "src": "assets/poses/lina-idle.webp"
+      },
+      "idle-talk": {
+        "src": "assets/poses/lina-idle-talk.webp"
+      },
+      "walk-a": {
+        "src": "assets/poses/lina-walk-a.webp"
+      },
+      "walk-b": {
+        "src": "assets/poses/lina-walk-b.webp"
+      },
+      "hold-out": {
+        "src": "assets/poses/lina-hold-out.webp",
+        "hand": [
+          0.174,
+          0.468
+        ]
+      },
+      "wave": {
+        "src": "assets/poses/lina-wave.webp"
+      },
+      "point": {
+        "src": "assets/poses/lina-point.webp"
+      },
+      "happy": {
+        "src": "assets/poses/lina-happy.webp"
+      },
+      "surprised": {
+        "src": "assets/poses/lina-surprised.webp"
+      },
+      "thinking": {
+        "src": "assets/poses/lina-thinking.webp"
+      },
+      "look-up": {
+        "src": "assets/poses/lina-look-up.webp"
+      },
+      "clap": {
+        "src": "assets/poses/lina-clap.webp"
+      },
+      "sit": {
+        "src": "assets/poses/lina-sit.webp"
+      },
+      "idle-blink": {
+        "src": "assets/poses/lina-idle-blink.webp"
+      },
+      "wave-talk": {
+        "src": "assets/poses/lina-wave-talk.webp"
+      },
+      "hold-out-talk": {
+        "src": "assets/poses/lina-hold-out-talk.webp",
+        "hand": [
+          0.173,
+          0.466
+        ]
+      },
+      "point-talk": {
+        "src": "assets/poses/lina-point-talk.webp"
+      },
+      "sit-talk": {
+        "src": "assets/poses/lina-sit-talk.webp"
+      },
+      "sit-clap": {
+        "src": "assets/poses/lina-sit-clap.webp"
+      }
+    }
+  }
+}

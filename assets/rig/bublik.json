@@ -1,0 +1,82 @@
+{
+  "aspect": 0.752,
+  "legLen": 0.1621,
+  "hand": [
+    0.7349,
+    0.7555
+  ],
+  "motion": {
+    "cycle": 0.62,
+    "stride": 22,
+    "waddle": 1.2,
+    "lift": 0.8,
+    "carry": 40,
+    "sit": {
+      "thigh": 80,
+      "knee": -5,
+      "foot": 55,
+      "back": 0.5,
+      "lean": 10,
+      "tilt": -6,
+      "arm": 10,
+      "elbow": 10,
+      "farArm": 10,
+      "farElbow": 10,
+      "fold": 0.35
+    }
+  },
+  "layers": [
+    {
+      "id": "arm_far",
+      "src": "assets/rig/bublik-arm_far.webp",
+      "pivot": [
+        0.2942,
+        0.5597
+      ]
+    },
+    {
+      "id": "leg_far",
+      "src": "assets/rig/bublik-leg_far.webp",
+      "pivot": [
+        0.4166,
+        0.8537
+      ]
+    },
+    {
+      "id": "leg_near",
+      "src": "assets/rig/bublik-leg_near.webp",
+      "pivot": [
+        0.6053,
+        0.8307
+      ]
+    },
+    {
+      "id": "head",
+      "src": "assets/rig/bublik-head.webp",
+      "pivot": [
+        0.5129,
+        0.489
+      ],
+      "swap": {
+        "talk": "assets/rig/bublik-head-talk.webp",
+        "blink": "assets/rig/bublik-head-blink.webp"
+      }
+    },
+    {
+      "id": "body",
+      "src": "assets/rig/bublik-body.webp",
+      "pivot": [
+        0.4979,
+        0.9927
+      ]
+    },
+    {
+      "id": "arm_near",
+      "src": "assets/rig/bublik-arm_near.webp",
+      "pivot": [
+        0.6636,
+        0.5333
+      ]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Place Spots</title>
+<style>
+  :root { --bg: #fdf6ec; --ink: #2b2118; --accent: #e8590c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.4 system-ui, sans-serif; padding: 16px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p { margin: 0 0 12px; color: #6b5a48; }
+  .stage { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #ccc center / cover; cursor: crosshair; max-width: 1100px; }
+  .spot { position: absolute; transform: translateX(-50%); border: 2px dashed rgba(232,89,12,.9); border-radius: 8px 8px 0 0; pointer-events: none; }
+  .spot span { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); background: var(--accent); color: #fff; font-size: 12px; padding: 1px 6px; border-radius: 6px; white-space: nowrap; }
+  .zone { position: absolute; border: 2px solid rgba(46,144,250,.9); background: rgba(46,144,250,.15); border-radius: 10px; pointer-events: none; }
+  .zone span { position: absolute; left: 4px; top: 2px; color: #155; font-size: 12px; }
+  .new { border-color: #22a06b; }
+  .new span { background: #22a06b; }
+  code { display: block; background: #f4ede2; border-radius: 8px; padding: 8px 10px; margin-top: 10px; overflow-wrap: anywhere; max-width: 1100px; }
+</style>
+</head>
+<body>
+<h1>Spots: <span id="name"></span></h1>
+<p>Dashed boxes = spots (feet at the bottom, box = a size-1 character's height). Click where a character's feet should go to get a new spot line; its height is estimated from the spots around it.</p>
+<div class="stage" id="st"></div>
+<code id="out">Click on the picture…</code>
+<script type="module">
+const name = new URLSearchParams(location.search).get('place') || 'forest-clearing';
+document.getElementById('name').textContent = name;
+const P = await (await fetch(`assets/places/${name}.json`, { cache: 'reload' })).json();
+const st = document.getElementById('st');
+st.style.backgroundImage = `url(${P.background})`;
+const box = (x, y, h, label, cls = '') => {
+  const d = document.createElement('div'); d.className = 'spot ' + cls;
+  Object.assign(d.style, { left: x + '%', top: (y - h) + '%', height: h + '%', width: (h * 0.45 * 9 / 16) + '%' });
+  d.innerHTML = `<span>${label}</span>`; st.append(d); return d;
+};
+for (const [k, [x, y, h]] of Object.entries(P.spots || {})) box(x, y, h, k);
+for (const [k, z] of Object.entries(P.zones || {})) {
+  const [x, y, w, h] = z.box, d = document.createElement('div'); d.className = 'zone';
+  Object.assign(d.style, { left: x + '%', top: y + '%', width: w + '%', height: h + '%' }); d.innerHTML = `<span>${k}</span>`; st.append(d);
+}
+// height for a new spot: weighted by nearness in y among on-screen spots (things further back are smaller)
+const est = y => {
+  const s = Object.values(P.spots || {}).filter(([x]) => x >= 0 && x <= 100); if (!s.length) return 50;
+  let w = 0, t = 0; for (const [, sy, sh] of s) { const k = 1 / (0.5 + Math.abs(sy - y)) ** 2; w += k; t += k * sh; }
+  return Math.round(t / w);
+};
+let last = null;
+st.addEventListener('click', e => {
+  const r = st.getBoundingClientRect(), x = Math.round((e.clientX - r.left) / r.width * 100), y = Math.round((e.clientY - r.top) / r.height * 100), h = est(y);
+  last?.remove(); last = box(x, y, h, 'new', 'new');
+  document.getElementById('out').textContent = `"my-spot": [${x}, ${y}, ${h}],`;
+});
+</script>
+</body>
+</html>

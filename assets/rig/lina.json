@@ -1,0 +1,88 @@
+{
+  "aspect": 0.524,
+  "legLen": 0.3039,
+  "hand": [
+    0.7635,
+    0.7504
+  ],
+  "motion": {
+    "cycle": 0.55,
+    "stride": 15,
+    "waddle": 0.5,
+    "lift": 0.8,
+    "carry": 45,
+    "sit": {
+      "thigh": 85,
+      "knee": -85,
+      "foot": 0,
+      "back": 1,
+      "lean": 14,
+      "tilt": 0,
+      "arm": 55,
+      "elbow": 30,
+      "farArm": 0,
+      "farElbow": 15
+    },
+    "kneeAt": 0.45,
+    "hem": 0.2,
+    "armSwing": 0.4,
+    "farCarry": [
+      -0.1,
+      0.1
+    ]
+  },
+  "layers": [
+    {
+      "id": "arm_far",
+      "src": "assets/rig/lina-arm_far.webp",
+      "pivot": [
+        0.3175,
+        0.5218
+      ]
+    },
+    {
+      "id": "leg_far",
+      "src": "assets/rig/lina-leg_far.webp",
+      "pivot": [
+        0.4054,
+        0.689
+      ]
+    },
+    {
+      "id": "leg_near",
+      "src": "assets/rig/lina-leg_near.webp",
+      "pivot": [
+        0.5828,
+        0.7307
+      ]
+    },
+    {
+      "id": "head",
+      "src": "assets/rig/lina-head.webp",
+      "pivot": [
+        0.5291,
+        0.5137
+      ],
+      "swap": {
+        "talk": "assets/rig/lina-head-talk.webp",
+        "blink": "assets/rig/lina-head-blink.webp"
+      }
+    },
+    {
+      "id": "body",
+      "src": "assets/rig/lina-body.webp",
+      "pivot": [
+        0.5053,
+        0.9928
+      ]
+    },
+    {
+      "id": "arm_near",
+      "src": "assets/rig/lina-arm_near.webp",
+      "pivot": [
+        0.6427,
+        0.53
+      ]
+    }
+  ]
+}

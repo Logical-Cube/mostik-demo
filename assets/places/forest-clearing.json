@@ -1,0 +1,19 @@
+{
+  "_note": "A place = background + named spots + tap zones, shared by every lesson set here. Spot = [x %, feet y %, height %] for a size-1 character (Lina); each actor's \"size\" scales the height (Bublik 0.955). Zone box = [x, y, w, h] in %.",
+  "background": "assets/forest-clearing.webp",
+  "spots": {
+    "off-left": [-15, 97, 66],
+    "off-right": [114, 98, 66],
+    "path-left": [33, 97, 66],
+    "path-mid": [60, 98, 66],
+    "bench-front-left": [62, 86, 44],
+    "bench-front-right": [85, 86, 44],
+    "bench-seat-left": [69, 81, 40],
+    "bench-seat-right": [79, 78, 38.7],
+    "bench-step-left": [66, 88, 44],
+    "bench-step-right": [82, 88, 44]
+  },
+  "zones": {
+    "bench": { "box": [62, 57, 24, 25], "item": "bench" }
+  }
+}
