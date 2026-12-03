@@ -49,7 +49,8 @@ const UI = {
 const STEPS = [['meet', '🃏'], ['story', '📖'], ['tap', '👆'], ['build', '🧩'], ['say', '🎙️'], ['reward', '⭐']];
 
 // ---------- state ----------
-const S = { ep: null, native: 'en', target: 'ru', showStress: true, slow: false, help: false, stars: 0, maxStars: 0, run: 0, step: 0, replay: null, story: null };
+const Q = new URLSearchParams(location.search);
+const S = { d3: !Q.has('2d'), ep: null, native: 'en', target: 'ru', showStress: true, slow: false, help: false, stars: 0, maxStars: 0, run: 0, step: 0, replay: null, story: null };
 const T = k => UI[S.native][k];
 const disp = s => (S.showStress ? s : strip(s));
 const rate = () => (S.slow ? 0.7 : 0.95);
@@ -70,7 +71,32 @@ const Speech = (() => {
     const score = v => (/natural|online/i.test(v.name) ? 4 : 0) + ((gender === 'male' ? MALE : FEMALE).test(v.name) ? 2 : 0);
     return of(lang).sort((a, b) => score(b) - score(a))[0] || null;
   }
-  function stop() { gen++; current?.(false); try { speechSynthesis.cancel(); } catch {} }
+  // Recorded audio first (assets/audio/index.json, made by tools/gen_audio.py): works on phones and every browser.
+  // The browser's speech voice is only the fallback for lines without a file.
+  const player = new Audio(); player.preload = 'auto'; player.preservesPitch = true;
+  let files = {};
+  fetch('assets/audio/index.json').then(r => r.ok ? r.json() : {}).then(j => { files = j; }).catch(() => {});
+  const unlock = () => {   // phones only allow sound that starts from a tap: prime the player on the first one
+    player.muted = true; player.src = 'assets/audio/silence.mp3';
+    player.play().then(() => { player.pause(); player.muted = false; }).catch(() => { player.muted = false; });
+    removeEventListener('pointerdown', unlock, true);
+  };
+  addEventListener('pointerdown', unlock, true);
+  const voiceKey = o => o.speaker || (o.gender === 'male' ? 'bublik' : (o.pitch || 1) > 1 ? 'lina' : 'narrator');
+  function playFile(src, text, o, my, fin) {
+    player.pause(); player.muted = false; player.src = src; player.playbackRate = o.rate || 1;
+    const marks = []; text.replace(/\S+/g, (w, i) => { marks.push(i); return w; });
+    let next = 0;
+    player.ontimeupdate = () => {   // no word timings in a file: move the highlight by elapsed share of the line
+      if (my !== gen || !player.duration) return;
+      const at = Math.floor(player.currentTime / player.duration * marks.length);
+      // (next++ must not sit inside onBoundary?.(...): without a highlighter it is never evaluated and this loops forever)
+      while (next <= at && next < marks.length) { const m = marks[next++]; o.onBoundary?.(m); }
+    };
+    player.onended = () => fin(true); player.onerror = () => fin(false);
+    player.play().catch(() => fin(false));
+  }
+  function stop() { gen++; current?.(false); try { speechSynthesis.cancel(); } catch {} try { player.pause(); } catch {} }
   function speak(text, lang, o = {}) {
     current?.(false);
     const my = ++gen, clean = strip(text);
@@ -80,7 +106,9 @@ const Speech = (() => {
       let done = false;
       const fin = ok => { if (done) return; done = true; clearTimeout(t); if (current === fin) current = null; resolve(ok && my === gen); };
       current = fin;
-      const t = setTimeout(() => fin(true), v ? est * 2.5 + 2500 : est);
+      const file = files[`${lang}|${voiceKey(o)}|${clean.trim()}`];
+      const t = setTimeout(() => fin(true), file || v ? est * 2.5 + 2500 : est);
+      if (file) { try { speechSynthesis.cancel(); } catch {} return playFile(file, clean, o, my, fin); }
       if (!v) return;                                   // no voice: silent, timed
       try { speechSynthesis.cancel(); } catch {}
       const u = new SpeechSynthesisUtterance(clean);
@@ -91,7 +119,7 @@ const Speech = (() => {
       speechSynthesis.speak(u);
     });
   }
-  return { ready, speak, stop, has: l => of(l).length > 0 };
+  return { ready, speak, stop, player, has: l => of(l).length > 0 || Object.keys(files).some(k => k.startsWith(l + '|')) };
 })();
 const voiceOf = sp => { const v = S.ep.voices[sp] || 'female'; return typeof v === 'string' ? { voice: v, pitch: 1 } : v; };
 const sayWord = (id, slow) => Speech.speak(S.ep.items[id][S.target], S.target, { rate: slow ? 0.65 : rate() });
@@ -130,7 +158,8 @@ async function startScreen() {
     h('div', { class: 'choices' },
       h('button', { class: 'choice', onclick: () => pickDir('en', 'ru') }, h('span', { class: 'ico' }, 'EN → RU'), h('span', {}, 'I speak English', h('small', {}, 'Learn Russian'))),
       h('button', { class: 'choice', onclick: () => pickDir('ru', 'en') }, h('span', { class: 'ico' }, 'RU → EN'), h('span', {}, 'Я говорю по-русски', h('small', {}, 'Учу английский')))),
-    h('label', { class: 'opts' }, h('input', { type: 'checkbox', checked: S.showStress, onchange: e => { S.showStress = e.target.checked; } }), 'Show Russian stress marks · ударения'));
+    h('label', { class: 'opts' }, h('input', { type: 'checkbox', checked: S.showStress, onchange: e => { S.showStress = e.target.checked; } }), 'Show Russian stress marks · ударения'),
+    h('label', { class: 'opts' }, h('input', { type: 'checkbox', checked: S.d3, onchange: e => { S.d3 = e.target.checked; } }), '3D characters in the story · 3D-герои'));
   await Speech.ready;
   const missing = ['ru', 'en'].filter(l => !Speech.has(l));
   if (missing.length) main.append(h('div', { class: 'voice-note' }, missing.map(l => UI.en.noVoice(UI.en.langName[l])).join(' ')));
@@ -317,6 +346,7 @@ function act(a, st) {
     const from = camCss(st.cam); st.cam = to;
     return tween(st.world, [{ transform: from }, { transform: camCss(to) }], { duration: a.ms || 900 });
   }
+  if (st.is3d) return st.act3d(a);            // 3D models (story3d.js) do the rest
   if (a.hold) return hold(st, a.hold, a.by, a.size, a.ms);
   const id = a.enter || a.move || a.show || a.hide || a.anim || a.pose, A = st.actors[id];
   if (!A) return Promise.resolve();
@@ -399,7 +429,8 @@ async function playLine(b, st, run) {
   const text = b.line[S.target], v = voiceOf(b.speaker), sp = st.actors[b.speaker];
   const tokens = showLine(text, b.line[S.native]);
   let talk = null, flap = null;
-  if (sp && !sp.zone) {
+  if (st.is3d) st.talk(b.speaker, true);     // mouth follows the voice, the others look at the speaker
+  else if (sp && !sp.zone) {
     if (poseOf(sp, sp.base + '-talk')) {
       let open = false;
       flap = setInterval(() => { open = !open; setPose(sp, open ? sp.base + '-talk' : sp.base, false); }, 170 + Math.random() * 60);
@@ -410,14 +441,14 @@ async function playLine(b, st, run) {
   S.replay = () => { S.story.replayReq = true; Speech.stop(); };
   try {
     while (run === S.run) {
-      const ok = await Speech.speak(text, S.target, { rate: rate(), pitch: v.pitch, gender: v.voice, onBoundary: i => highlight(tokens, i) });
+      const ok = await Speech.speak(text, S.target, { rate: rate(), pitch: v.pitch, gender: v.voice, speaker: ['lina', 'bublik'].includes(b.speaker) ? b.speaker : 'narrator', onBoundary: i => highlight(tokens, i) });
       highlight(tokens, -1);
       if (ok || run !== S.run) break;
       if (S.story.interrupt) { await S.story.interrupt; await sleep(250); continue; }
       if (S.story.replayReq) { S.story.replayReq = false; continue; }
       break;
     }
-  } finally { talk?.cancel(); if (flap) { clearInterval(flap); setPose(sp, sp.base, false); } sp?.el.classList.remove('speaking'); if (sp) sp.speaking = false; }
+  } finally { if (st.is3d) st.talk(b.speaker, false); talk?.cancel(); if (flap) { clearInterval(flap); setPose(sp, sp.base, false); } sp?.el.classList.remove('speaking'); if (sp) sp.speaking = false; }
 }
 
 async function askTap(b, st, run) {
@@ -450,11 +481,21 @@ async function askTap(b, st, run) {
   runPoses(q.react);
   await sayWord(q.item);
   await sleep(q.react ? 500 : 0);
-  for (const [A, base] of touched) setPose(A, base);
+  for (const [A, base] of touched) st.is3d ? st.setPose(A, base) : setPose(A, base);
 }
 
 async function screenStory(main, run) {
-  const st = buildStage();
+  let st;
+  if (S.d3) {   // 3D models: loaded on demand, so the 2D version never downloads three.js
+    const wait = h('p', { class: 'hint' }, 'Loading Bublik and Lina…'); main.append(wait);
+    try {
+      const { buildStage3D } = await import('./story3d.js');
+      st = await buildStage3D({ ep: S.ep, place: S.place, spot: spotPos, alive: () => run === S.run, player: Speech.player,
+        models: { lina: Q.get('lina') ? 'lina-' + Q.get('lina') : undefined } });
+    } catch (e) { console.error('3D stage failed, using 2D', e); }
+    wait.remove(); if (run !== S.run) return;
+  }
+  st ||= buildStage();
   S.story = { interrupt: null, replayReq: false };
   st.stage.addEventListener('pointerdown', e => st.onTap?.(e));
   const helpBtn = h('button', { class: 'round' + (S.help ? ' on' : ''), title: 'help', onclick: () => { S.help = !S.help; helpBtn.classList.toggle('on', S.help); $('#native').classList.toggle('hidden', !S.help); } }, '🛟');

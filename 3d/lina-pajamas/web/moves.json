@@ -1,0 +1,16 @@
+{
+ "_from": "../../lina-a/web/",
+ "walk": "walk.glb",
+ "run": "run.glb",
+ "idle": "idle.glb",
+ "wave": "wave.glb",
+ "talk": "talk.glb",
+ "nod / agree": "nod-agree.glb",
+ "sit down": "sit-down.glb",
+ "sit (idle)": "sit-idle.glb",
+ "sit + clap": "sit-clap.glb",
+ "sit + drink/eat": "sit-drink-eat.glb",
+ "stand up": "stand-up.glb",
+ "happy jump": "happy-jump.glb",
+ "pick fruit": "pick-fruit.glb"
+}

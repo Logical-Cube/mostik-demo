@@ -129,3 +129,10 @@ h2 { font-size: clamp(22px, 3.4vw, 30px); margin: 4px 0 0; }
   .steps span { width: 32px; height: 32px; font-size: 16px; }
   .stage-wrap { min-width: 100%; }
 }
+
+/* 3D story stage (story3d.js) */
+.world .cv3d { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.hit3d { position: absolute; pointer-events: none; border-radius: 45%; }
+.asking .hit3d.tappable { pointer-events: auto; cursor: pointer; }
+.hit3d.hint-on { box-shadow: 0 0 0 4px rgba(250,204,21,.85), 0 0 28px 6px rgba(250,204,21,.6); }
+.loading3d { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; color: #2b2118; background: rgba(255,255,255,.4); }
