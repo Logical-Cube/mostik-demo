@@ -75,7 +75,7 @@ const Speech = (() => {
   // The browser's speech voice is only the fallback for lines without a file.
   const player = new Audio(); player.preload = 'auto'; player.preservesPitch = true;
   let files = {};
-  fetch('assets/audio/index.json').then(r => r.ok ? r.json() : {}).then(j => { files = j; }).catch(() => {});
+  const filesReady = fetch('assets/audio/index.json').then(r => r.ok ? r.json() : {}).then(j => { files = j; }).catch(() => {});
   const unlock = () => {   // phones only allow sound that starts from a tap: prime the player on the first one
     player.muted = true; player.src = 'assets/audio/silence.mp3';
     player.play().then(() => { player.pause(); player.muted = false; }).catch(() => { player.muted = false; });
@@ -119,7 +119,8 @@ const Speech = (() => {
       speechSynthesis.speak(u);
     });
   }
-  return { ready, speak, stop, player, has: l => of(l).length > 0 || Object.keys(files).some(k => k.startsWith(l + '|')) };
+  // ready also waits for the recorded-audio list, else the start screen warns "no voice" before it has arrived (online)
+  return { ready: Promise.all([ready, filesReady]), speak, stop, player, has: l => of(l).length > 0 || Object.keys(files).some(k => k.startsWith(l + '|')) };
 })();
 const voiceOf = sp => { const v = S.ep.voices[sp] || 'female'; return typeof v === 'string' ? { voice: v, pitch: 1 } : v; };
 const sayWord = (id, slow) => Speech.speak(S.ep.items[id][S.target], S.target, { rate: slow ? 0.65 : rate() });
