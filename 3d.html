@@ -14,6 +14,9 @@
   .info small { color: #6b5a48; display: block; }
   button { margin: 4px 4px 0 0; padding: 4px 10px; border: 1px solid #c9b79f; border-radius: 8px; background: #fdf6ec; cursor: pointer; }
   button.on { background: #e8590c; color: #fff; border-color: #e8590c; }
+  .outfits { margin: 6px 0 2px; font-size: 14px; color: #6b5a48; }
+  .outfits:empty { display: none; }
+  .outfits button.on { background: #2b8a3e; border-color: #2b8a3e; }
 </style>
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }</script>
 </head>
@@ -37,8 +40,17 @@ const load = url => new Promise((ok, no) => loader.load(url, ok, undefined, no))
 
 for (const name of names) {
   const card = document.createElement('div'); card.className = 'card';
-  card.innerHTML = `<canvas></canvas><div class="info"><b>${name}</b><small class="meta">loading…</small><div class="btns"></div></div>`;
+  card.innerHTML = `<canvas></canvas><div class="info"><b>${name}</b><small class="meta">loading…</small><div class="outfits"></div><div class="btns"></div></div>`;
   document.getElementById('row').append(card);
+  // Lina's outfits: swap this card's model (the page reloads with the new list in ?m=)
+  if (/^lina-/.test(name)) {
+    const of = card.querySelector('.outfits'); of.append('Outfit: ');
+    for (const [id, label] of [['a', '🌧️ rain'], ['beach', '🏖️ beach'], ['snow', '❄️ snow'], ['desert', '🏜️ desert'], ['autumn', '🍂 autumn'], ['pajamas', '🌙 pajamas']]) {
+      const b = document.createElement('button'), to = 'lina-' + id; b.textContent = label; b.classList.toggle('on', to === name);
+      b.onclick = () => { const q = new URLSearchParams(location.search); q.set('m', names.map(n => n === name ? to : n).join(',')); location.search = q.toString().replace(/%2C/g, ','); };
+      of.append(b);
+    }
+  }
   const cv = card.querySelector('canvas');
   const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
   r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.outputColorSpace = THREE.SRGBColorSpace;
