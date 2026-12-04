@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D Characters</title>
+<style>
+  body { margin: 0; background: #fdf6ec; color: #2b2118; font: 15px/1.4 system-ui, sans-serif; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; padding: 12px; }
+  .card { flex: 1 1 360px; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px #0002; }
+  .card canvas { display: block; width: 100%; height: 480px; background: linear-gradient(#e9f3ff, #f6efe2); }
+  .info { padding: 8px 12px; }
+  .info b { font-size: 17px; }
+  .info small { color: #6b5a48; display: block; }
+  button { margin: 4px 4px 0 0; padding: 4px 10px; border: 1px solid #c9b79f; border-radius: 8px; background: #fdf6ec; cursor: pointer; }
+  button.on { background: #e8590c; color: #fff; border-color: #e8590c; }
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }</script>
+</head>
+<body>
+<div class="row" id="row"></div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { addFace, voiceMeter } from './face3d.js';
+import { addBody } from './body3d.js';
+import { clapFix } from './ik3d.js';
+import { storybookLook, blobShadow, smoothSeams, padTextures } from './stage3d.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+
+// ?m=bublik-a,bublik-b  (folders under 3d/). Each folder: model.glb or rigged.glb, plus any walk.glb / run.glb / anim-*.glb
+const names = (new URLSearchParams(location.search).get('m') || 'bublik-d').split(',');
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const size = async url => { const r = await fetch(url, { method: 'HEAD' }); return r.ok ? (+r.headers.get('content-length') || 1) : 0; };   // (some hosts send no length for compressed files)
+const load = url => new Promise((ok, no) => loader.load(url, ok, undefined, no));
+
+for (const name of names) {
+  const card = document.createElement('div'); card.className = 'card';
+  card.innerHTML = `<canvas></canvas><div class="info"><b>${name}</b><small class="meta">loading…</small><div class="btns"></div></div>`;
+  document.getElementById('row').append(card);
+  const cv = card.querySelector('canvas');
+  const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+  r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.outputColorSpace = THREE.SRGBColorSpace;
+  const scene = new THREE.Scene();
+  const Q = new URLSearchParams(location.search);
+  if (Q.get('look') === 'old') { scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7a66, 2.2)); const sun = new THREE.DirectionalLight(0xffffff, 2); sun.position.set(2, 4, 3); scene.add(sun); }
+  else storybookLook(r, scene);
+  const cam = new THREE.PerspectiveCamera(30, 1, 0.01, 100);
+  const ctl = new OrbitControls(cam, cv); ctl.enableDamping = true;
+  let base = `3d/${name}/`, main = (await size(base + 'rigged.glb')) ? 'rigged.glb' : 'model.glb', web = false;
+  if (!new URLSearchParams(location.search).has('raw') && await size(base + 'web/char.glb')) { base += 'web/'; main = 'char.glb'; web = true; }
+  const g = await load(base + main);
+  const obj = g.scene; scene.add(obj); if (!Q.has('nosmooth')) smoothSeams(obj); if (!Q.has('nopad')) padTextures(obj);
+  let tris = 0; obj.traverse(o => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
+  const box = new THREE.Box3().setFromObject(obj), h = box.max.y - box.min.y, c = box.getCenter(new THREE.Vector3());
+  ctl.target.set(c.x, c.y, c.z); cam.position.set(c.x, c.y + h * 0.1, c.z + h * 2.6); ctl.update();
+  const kb = Math.round((await size(base + main)) / 1024);
+  card.querySelector('.meta').textContent = `${main}: ${kb} KB, ${Math.round(tris).toLocaleString()} triangles`;
+  const face = new URLSearchParams(location.search).get('face') === '0' ? { update() {} } : addFace(obj, { ...(/^lina/.test(name) ? { mouthDrop: 0.2, findLips: true } : {}), ...(Q.get('md') ? { mouthDrop: +Q.get('md') } : {}), ...(Q.get('ma') ? { mouthAim: +Q.get('ma') } : {}) });
+  const body = Q.get('body') === '0' ? { update() {}, look() {} } : addBody(obj, { debug: Q.has('softdebug'), face: face.F, tails: /^lina/.test(name), fringe: /^lina/.test(name), scarf: /^bublik/.test(name),...Object.fromEntries((Q.get('bodyoff') || '').split(',').filter(Boolean).map(k => [k, 0])), ...(Q.has('noclean') ? { cleanArms: false } : {}) });
+  if (face.ok && body.setFace) face.rig = body;
+  const shadow = blobShadow(obj); scene.add(shadow);
+  window.bodies = (window.bodies || []).concat(body);
+  window.faces = (window.faces || []).concat(face); window.views = (window.views || []).concat({ cam, ctl, obj });
+  let meter = null, fake = 0;
+  // animations: clips in the main file + extra files
+  const mixer = new THREE.AnimationMixer(obj), clips = [...g.animations.map(a => ['built-in ' + a.name, a])];
+  if (!web) for (const f of ['walk.glb', 'run.glb']) if (await size(base + f)) { const a = await load(base + f); if (a.animations[0]) clips.push([f.replace('.glb', ''), a.animations[0]]); }
+  let moveKB = 0;
+  // moves.json may borrow another character's moves ("_from": "../../lina-a/web/", same Meshy skeleton): then keep
+  // only rotations + the hips' path (scaled to this body), so that body's bone lengths don't stretch this one
+  try { const list = await (await fetch(base + (web ? 'moves.json' : 'anims.json'), { cache: 'reload' })).json();
+    const from = list._from || ''; delete list._from;
+    let hipsY = 0, kHips = null; obj.traverse(o => { if (o.isBone && /^hips$/i.test(o.name)) hipsY = o.position.y; });
+    if (web && !from) for (const f of Object.values(list)) moveKB += (await size(base + f)) / 1024;
+    for (const [label, f] of Object.entries(list)) { const a = await load(base + from + f); const clip = a.animations[0]; if (!clip) continue;
+      if (from) { clip.tracks = clip.tracks.filter(t => t.name.endsWith('.quaternion') || /^hips\.position$/i.test(t.name));
+        const hp = clip.tracks.find(t => t.name.endsWith('.position')); if (hp && hipsY) { kHips ??= hipsY / hp.values[1]; const k = kHips; for (let i = 0; i < hp.values.length; i++) hp.values[i] *= k; } }
+      clips.push([label, clip]); } } catch (e) { console.warn(e); }
+  if (web) card.querySelector('.meta').textContent += ` · ${clips.length} moves: ${Math.round(moveKB)} KB`;
+  // clapping moves were made for slimmer bodies: pull the hands together so they actually touch
+  const clap = Q.has('noik') ? { update() {} } : clapFix(obj), clapClips = clips.filter(c => /clap/.test(c[0])).map(c => c[1]);
+  const clapUpd = () => { let w = 0; for (const c of clapClips) { const a = mixer.existingAction(c); if (a && a.isRunning()) w = Math.max(w, a.getEffectiveWeight()); } clap.update(w); };
+  let act = null; const btns = card.querySelector('.btns');
+  // his arms are fused to his sides in the model, so lifting an elbow far from the body stretches that skin into a
+  // sheet under the armpit: cap how far the upper arms and shoulders may turn from their rest pose (forearms are free)
+  // reference = the arms-down pose of the idle clip's first frame (the model's own rest pose has the arms out a bit)
+  const rest = {}; obj.traverse(o => { if (o.isBone) rest[o.name] = o.quaternion.clone(); });
+  const idleClip = clips.find(c => c[0] === 'idle')?.[1];
+  if (idleClip) for (const t of idleClip.tracks) { const [bn, prop] = t.name.split('.'); if (prop === 'quaternion' && rest[bn]) rest[bn] = new THREE.Quaternion().fromArray(t.values, 0); }
+  const capsFor = ({ 'bublik-c': { wave: { RightArm: 50, RightShoulder: 10 } } })[name] || {}, qa = new THREE.Quaternion();   // per model + move (A-pose models need none)
+  if (!Q.has('nocap')) for (const [label, clip] of clips) for (const t of clip.tracks) {
+    const caps = capsFor[label]; if (!caps) continue;
+    const [bn, prop] = t.name.split('.'); if (prop !== 'quaternion' || !caps[bn] || !rest[bn]) continue;
+    const r = rest[bn], max = THREE.MathUtils.degToRad(caps[bn]);
+    for (let i = 0; i < t.values.length; i += 4) {
+      qa.fromArray(t.values, i); const a = r.angleTo(qa);
+      if (a > max) { qa.copy(r).slerp(qa.fromArray(t.values, i), max / a); qa.toArray(t.values, i); }
+    }
+  }
+  window.clips = clips; window.restQ = rest;
+  const play = (clip, b) => { const n = mixer.clipAction(clip); const once = /sit down|stand up/.test(b.textContent); n.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat); n.clampWhenFinished = once; n.reset().fadeIn(0.25).play(); if (act && act !== n) act.fadeOut(0.25); act = n; btns.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); };
+  for (const [label, clip] of clips) { const b = document.createElement('button'); b.textContent = label; b.onclick = () => play(clip, b); btns.append(b); }
+  const sb = document.createElement('button'); sb.textContent = 'stop'; sb.onclick = () => { act?.fadeOut(0.25); act = null; btns.querySelectorAll('button').forEach(x => x.classList.remove('on')); }; btns.append(sb);
+  // voice test: Bublik's real audio clips drive the mouth
+  if (face.ok) {
+    const idx = await (await fetch('assets/audio/index.json')).json();
+    const said = Object.entries(idx).filter(([k]) => k.includes('|' + name.split('-')[0] + '|')).slice(0, 4);
+    const audio = new Audio(); audio.crossOrigin = 'anonymous';
+    for (const [k, f] of said) { const b = document.createElement('button'); b.textContent = '🔊 ' + k.split('|')[2]; b.onclick = () => { meter ??= voiceMeter(audio); meter.ac.resume(); audio.src = f; audio.play(); }; btns.append(b); }
+    const add = (t, f) => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => f(b); btns.append(b); return b; };
+    add('blink', () => face.blink());
+    add('😊 happy', b => { const on = !b.classList.toggle('on') ? 0 : 1; face.set({ happy: on }); });
+    add('😮 surprised', b => { const on = b.classList.toggle('on'); face.set({ surprise: on ? 1 : 0 }); });
+    add('😟 worried', b => { const on = b.classList.toggle('on'); face.set({ worry: on ? 1 : 0 }); });
+    add('👀 look at me', b => { const on = b.classList.toggle('on'); body.look(cam.position, on); face.gaze(on ? cam.position : null); });
+  }
+  const clock = new THREE.Clock();
+  (function tick() {
+    const w = cv.clientWidth, hh = cv.clientHeight;
+    if (cv.width !== Math.round(w * r.getPixelRatio())) { r.setSize(w, hh, false); cam.aspect = w / hh; cam.updateProjectionMatrix(); }
+    const dt = clock.getDelta(); mixer.update(dt); clapUpd(); body.update(dt); face.update(dt, meter ? meter.level() : 0); shadow.update(); ctl.update(); r.render(scene, cam); requestAnimationFrame(tick);
+  })();
+}
+</script>
+</body>
+</html>
